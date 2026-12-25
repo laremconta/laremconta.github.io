@@ -98,6 +98,7 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3h-2v-3h-2v3H9v-3H8a1 1 0 0 1-1-1zM5 9h1v7H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zm13 0h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1zM7.5 8a4.5 4.5 0 0 1 9 0zM9.5 4.8 8.6 3.3l.5-.3.9 1.5zm5 0 .9-1.5.5.3-.9 1.5zM10 6.2a.6.6 0 1 0 0 .1zm4 0a.6.6 0 1 0 0 .1z"/></svg>
           <span>Baixar para Android<small id="dlApkInfo">arquivo .apk</small></span></a>
       </div>
+      <p class="dlcount" id="dlCount" hidden></p>
       <p class="note"><strong>Windows:</strong> se aparecer um aviso azul de segurança, clique em "Mais informações" e depois em "Executar assim mesmo". O aviso aparece porque o instalador ainda não tem certificado pago.</p>
       <p class="note"><strong>Android:</strong> ao abrir o arquivo, o celular pode pedir para permitir a instalação desta fonte. Depois de instalar, pode desligar essa permissão de novo.</p>
       <p class="note">Baixe sempre por este site. <a href="https://github.com/laremconta/laremconta.github.io/releases">Ver todas as versões</a></p>
@@ -155,6 +156,16 @@ document.querySelectorAll("[data-v]").forEach(function(b){var t=b.textContent;b.
       if(/\.exe$/.test(n)&&w){ w.href=x.browser_download_url; w.setAttribute("download",""); document.getElementById("dlWinInfo").textContent="versão "+v+" · "+mb(x.size); }
       if(/\.apk$/.test(n)&&a){ a.href=x.browser_download_url; a.setAttribute("download",""); document.getElementById("dlApkInfo").textContent="versão "+v+" · "+mb(x.size); }
     });
+  }).catch(function(){});
+  /* contador de downloads: soma .exe e .apk de todas as versões; só aparece a partir de 100 */
+  var MIN=100, cEl=document.getElementById("dlCount");
+  fetch("https://api.github.com/repos/laremconta/laremconta.github.io/releases?per_page=100",{headers:{"Accept":"application/vnd.github+json"}}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(list){
+    var t=0; (Array.isArray(list)?list:[]).forEach(function(rel){ (rel.assets||[]).forEach(function(x){ if(/\.(exe|apk)$/i.test(x.name||"")) t+=(+x.download_count||0); }); });
+    if(!cEl||t<MIN) return;
+    var shown=t<1000?Math.floor(t/10)*10:Math.floor(t/100)*100;
+    var txt=shown<1000?String(shown):(shown/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil";
+    cEl.innerHTML='<span class="dc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span><span><strong></strong><span class="dc-sub">Obrigado a todo mundo que está testando!</span></span>';
+    cEl.querySelector("strong").textContent="Mais de "+txt+" downloads"; cEl.hidden=false;
   }).catch(function(){});
 })();
 </script>
