@@ -87,6 +87,21 @@
   <h2>Baixar</h2>
   <p class="sub">Grátis para Windows e Android.</p>
   <div class="grid">
+    <div class="card dl">
+      <h3>Download direto</h3>
+      <p>Baixe o instalador agora, direto deste site.</p>
+      <div class="dlbtns">
+        <a class="btn gold" id="dlWin" href="https://github.com/laremconta/laremconta.github.io/releases/latest" data-os="win">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+          <span>Baixar para Windows<small id="dlWinInfo">instalador .exe</small></span></a>
+        <a class="btn gold" id="dlApk" href="https://github.com/laremconta/laremconta.github.io/releases/latest" data-os="android">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3h-2v-3h-2v3H9v-3H8a1 1 0 0 1-1-1zM5 9h1v7H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zm13 0h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1zM7.5 8a4.5 4.5 0 0 1 9 0zM9.5 4.8 8.6 3.3l.5-.3.9 1.5zm5 0 .9-1.5.5.3-.9 1.5zM10 6.2a.6.6 0 1 0 0 .1zm4 0a.6.6 0 1 0 0 .1z"/></svg>
+          <span>Baixar para Android<small id="dlApkInfo">arquivo .apk</small></span></a>
+      </div>
+      <p class="note"><strong>Windows:</strong> se aparecer um aviso azul de segurança, clique em "Mais informações" e depois em "Executar assim mesmo". O aviso aparece porque o instalador ainda não tem certificado pago.</p>
+      <p class="note"><strong>Android:</strong> ao abrir o arquivo, o celular pode pedir para permitir a instalação desta fonte. Depois de instalar, pode desligar essa permissão de novo.</p>
+      <p class="note">Baixe sempre por este site. <a href="https://github.com/laremconta/laremconta.github.io/releases">Ver todas as versões</a></p>
+    </div>
     <div class="card">
       <h3>Windows</h3>
       <p>Pela Microsoft Store, com atualizações automáticas e sem aviso de segurança na instalação.</p>
@@ -96,12 +111,6 @@
       <h3>Android</h3>
       <p>Pela Google Play, com atualizações automáticas.</p>
       <div class="cta" style="margin-top:14px"><a class="btn" aria-disabled="true">Google Play <small>em breve</small></a></div>
-    </div>
-    <div class="card">
-      <h3>Download direto</h3>
-      <p>Instalador do Windows e APK do Android na página oficial de versões.</p>
-      <div class="cta" style="margin-top:14px"><a class="btn gold" href="https://github.com/laremconta/laremconta.github.io/releases/latest">Ver a última versão</a></div>
-      <p class="note">No Windows, o instalador baixado direto pode mostrar um aviso azul de segurança, porque ainda não tem certificado pago. Clique em "Mais informações" e "Executar assim mesmo". Baixe sempre deste site.</p>
     </div>
   </div>
 </div></section>
@@ -131,6 +140,23 @@
 document.querySelectorAll("[data-v]").forEach(function(b){var t=b.textContent;b.addEventListener("click",function(){
   var v=b.getAttribute("data-v");function ok(){b.textContent="Copiado!";setTimeout(function(){b.textContent=t},2000)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(ok,function(){prompt("Copie:",v)})}else{prompt("Copie:",v)}})});
+
+(function(){
+  var api="https://api.github.com/repos/laremconta/laremconta.github.io/releases/latest";
+  function mb(n){return (n/1048576).toLocaleString("pt-BR",{maximumFractionDigits:n<10485760?1:0})+" MB";}
+  var ua=navigator.userAgent||""; var isAndroid=/Android/i.test(ua), isWin=/Windows/i.test(ua)&&!isAndroid;
+  var w=document.getElementById("dlWin"), a=document.getElementById("dlApk");
+  if(isAndroid&&w&&a){ w.classList.remove("gold"); a.parentNode.insertBefore(a,w); }
+  else if(isWin&&a){ a.classList.remove("gold"); }
+  if(!window.fetch) return;
+  fetch(api,{headers:{"Accept":"application/vnd.github+json"}}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(rel){
+    var v=(rel.tag_name||"").replace(/^v/,""); (rel.assets||[]).forEach(function(x){
+      var n=(x.name||"").toLowerCase();
+      if(/\.exe$/.test(n)&&w){ w.href=x.browser_download_url; w.setAttribute("download",""); document.getElementById("dlWinInfo").textContent="versão "+v+" · "+mb(x.size); }
+      if(/\.apk$/.test(n)&&a){ a.href=x.browser_download_url; a.setAttribute("download",""); document.getElementById("dlApkInfo").textContent="versão "+v+" · "+mb(x.size); }
+    });
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>
